@@ -1,0 +1,24 @@
+{
+  "name": "draft-league-assistant",
+  "version": "0.1.0",
+  "description": "Pokémon draft league assistant for Champions format",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "calc": "tsx src/cli/calc.ts",
+    "load": "tsx src/data/load.ts"
+  },
+  "dependencies": {
+    "@pkmn/data": "^0.8.0",
+    "@pkmn/dex": "^0.8.0",
+    "@smogon/calc": "file:../../../tmp/damage-calc-src/calc/smogon-calc-0.12.0.tgz",
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.8",
+    "@types/node": "^20.11.5",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.2"
+  }
+}
