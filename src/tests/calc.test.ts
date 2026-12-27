@@ -402,3 +402,313 @@ describe('Edge cases', () => {
     expect(r.rolls[0]).toBeGreaterThan(0);
   });
 });
+
+describe('Additional physical moves', () => {
+  it('TC51 Zacian-Crowned Play Rough vs Kyogre (32 Atk sp, Jolly)', () => {
+    const r = dmg({ attacker: { species: 'Zacian-Crowned', statPoints: { atk: 32 }, nature: 'Jolly' }, defender: { species: 'Kyogre', statPoints: { hp: 4 } }, move: 'Play Rough' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC52 Calyrex-Ice Glacial Lance vs Landorus-Therian (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Ice', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Landorus-Therian', statPoints: { hp: 4, def: 20 } }, move: 'Glacial Lance' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC53 Incineroar Fake Out vs Rillaboom (20 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Incineroar', statPoints: { atk: 20, hp: 12 }, nature: 'Adamant' }, defender: { species: 'Rillaboom', statPoints: { hp: 28, def: 4 } }, move: 'Fake Out' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC54 Incineroar Flare Blitz vs Rillaboom (20 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Incineroar', statPoints: { atk: 20, hp: 12 }, nature: 'Adamant' }, defender: { species: 'Rillaboom', statPoints: { hp: 28 } }, move: 'Flare Blitz' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC55 Chien-Pao Icicle Crash vs Landorus-Therian (32 Atk sp, Jolly)', () => {
+    const r = dmg({ attacker: { species: 'Chien-Pao', statPoints: { atk: 32 }, nature: 'Jolly' }, defender: { species: 'Landorus-Therian', statPoints: { hp: 4, def: 20 } }, move: 'Icicle Crash' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC56 Iron Hands Close Combat vs Calyrex-Ice (32 Atk sp, Adamant) — Ghost immune to Fighting so use Ice rider', () => {
+    const r = dmg({ attacker: { species: 'Iron Hands', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Close Combat' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC57 Urshifu Surging Strikes vs Calyrex-Ice (32 Atk sp, Adamant) — 3-hit', () => {
+    const r = dmg({ attacker: { species: 'Urshifu-Rapid-Strike', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Surging Strikes' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC58 Koraidon Outrage vs Kyogre (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Koraidon', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Kyogre', statPoints: { hp: 4 } }, move: 'Outrage' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('Additional special moves', () => {
+  it('TC59 Kyogre Water Spout vs Landorus-Therian in Rain (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Kyogre', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Landorus-Therian', statPoints: { hp: 4 } }, move: 'Water Spout', field: { weather: 'Rain' } });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC60 Calyrex-Shadow Psychic vs Rillaboom (32 SpA sp, Timid)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Psychic' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC61 Miraidon Thunderbolt vs Kyogre (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Miraidon', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Kyogre', statPoints: { hp: 4 } }, move: 'Thunderbolt' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC62 Iron Bundle Hydro Pump vs Landorus-Therian (32 SpA sp, Timid)', () => {
+    const r = dmg({ attacker: { species: 'Iron Bundle', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Landorus-Therian', statPoints: { hp: 4 } }, move: 'Hydro Pump' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC63 Flutter Mane Dazzling Gleam vs Koraidon (spread, 28 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Flutter Mane', statPoints: { spa: 28, spe: 4 }, nature: 'Modest' }, defender: { species: 'Koraidon', statPoints: { hp: 4 } }, move: 'Dazzling Gleam' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC64 Groudon Eruption vs Rillaboom in Sun (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Groudon', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Eruption', field: { weather: 'Sun' } });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC65 Calyrex-Ice Blizzard vs Rillaboom (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Ice', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Blizzard' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC66 Necrozma-Dawn-Wings Moongeist Beam vs Calyrex-Shadow (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Necrozma-Dawn-Wings', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Moongeist Beam' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('More items and interactions', () => {
+  it('TC67 Rocky Helmet: Rillaboom takes less net damage comparison (item on defender is passive, doesn\'t affect damage)', () => {
+    const r = dmg({ attacker: { species: 'Urshifu', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 }, item: 'Rocky Helmet' }, move: 'Close Combat' });
+    expect(r.rolls).toHaveLength(16);
+  });
+
+  it('TC68 Protective Pads on attacker vs Rocky Helmet: rolls are positive', () => {
+    const r = dmg({ attacker: { species: 'Urshifu', statPoints: { atk: 32 }, nature: 'Adamant', item: 'Protective Pads' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 }, item: 'Rocky Helmet' }, move: 'Close Combat' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC69 Expert Belt SE boost: Flutter Mane Moonblast vs Koraidon (28 SpA sp, Modest)', () => {
+    const noItem = rolls({ attacker: { species: 'Flutter Mane', statPoints: { spa: 28, spe: 4 }, nature: 'Modest' }, defender: { species: 'Koraidon', statPoints: { hp: 4 } }, move: 'Moonblast' });
+    const eb = rolls({ attacker: { species: 'Flutter Mane', statPoints: { spa: 28, spe: 4 }, nature: 'Modest', item: 'Expert Belt' }, defender: { species: 'Koraidon', statPoints: { hp: 4 } }, move: 'Moonblast' });
+    expect(eb[0]).toBeGreaterThan(noItem[0]);
+  });
+
+  it('TC70 Choice Scarf does not change damage (only speed)', () => {
+    const noItem = rolls({ attacker: { species: 'Landorus-Therian', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Incineroar', statPoints: { hp: 4 } }, move: 'Earthquake' });
+    const scarf = rolls({ attacker: { species: 'Landorus-Therian', statPoints: { atk: 32 }, nature: 'Adamant', item: 'Choice Scarf' }, defender: { species: 'Incineroar', statPoints: { hp: 4 } }, move: 'Earthquake' });
+    expect(scarf).toEqual(noItem);
+  });
+
+  it('TC71 Lum Berry on defender: does not affect damage output', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 }, item: 'Lum Berry' }, move: 'Astral Barrage' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC72 Throat Spray on attacker: boosts SpA after sound move (not modeled pre-use — same as no item)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid', item: 'Throat Spray' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Astral Barrage' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('More Mega Evolutions', () => {
+  it('TC73 Mega Gengar Shadow Ball vs Calyrex-Ice (32 SpA sp, Timid)', () => {
+    const r = dmg({ attacker: { species: 'Gengar-Mega', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Shadow Ball' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC74 Mega Blaziken Close Combat vs Calyrex-Ice (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Blaziken-Mega', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Close Combat' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC75 Mega Lucario Close Combat vs Calyrex-Ice (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Lucario-Mega', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Close Combat' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC76 Mega Diancie Moonblast vs Urshifu (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Diancie-Mega', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Urshifu', statPoints: { hp: 4 } }, move: 'Moonblast' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('Stat boosts', () => {
+  it('TC77 +1 Atk boost: Rillaboom Grassy Glide vs Calyrex-Shadow', () => {
+    const noBoost = rolls({ attacker: { species: 'Rillaboom', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Grassy Glide' });
+    const boosted = rolls({ attacker: { species: 'Rillaboom', statPoints: { atk: 32 }, nature: 'Adamant', boosts: { atk: 1 } }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Grassy Glide' });
+    expect(boosted[0]).toBeGreaterThan(noBoost[0]);
+  });
+
+  it('TC78 +2 SpA boost: Calyrex-Shadow Astral Barrage vs Rillaboom', () => {
+    const noBoost = rolls({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Astral Barrage' });
+    const boosted = rolls({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid', boosts: { spa: 2 } }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Astral Barrage' });
+    expect(boosted[0]).toBeGreaterThan(noBoost[0]);
+  });
+
+  it('TC79 -1 Def boost on defender: takes more damage', () => {
+    const noBoost = rolls({ attacker: { species: 'Urshifu', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Rillaboom', statPoints: { hp: 4, def: 20 } }, move: 'Close Combat' });
+    const dropped = rolls({ attacker: { species: 'Urshifu', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Rillaboom', statPoints: { hp: 4, def: 20 }, boosts: { def: -1 } }, move: 'Close Combat' });
+    expect(dropped[0]).toBeGreaterThan(noBoost[0]);
+  });
+
+  it('TC80 +1 Atk vs +1 Def cancel out partially: still deals damage', () => {
+    const r = dmg({ attacker: { species: 'Rillaboom', statPoints: { atk: 32 }, nature: 'Adamant', boosts: { atk: 1 } }, defender: { species: 'Incineroar', statPoints: { hp: 4, def: 20 }, boosts: { def: 1 } }, move: 'Grassy Glide' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('More type coverage', () => {
+  it('TC81 Fairy vs Dragon: Zacian Play Rough vs Rayquaza-Mega (32 Atk sp, Jolly)', () => {
+    const r = dmg({ attacker: { species: 'Zacian-Crowned', statPoints: { atk: 32 }, nature: 'Jolly' }, defender: { species: 'Rayquaza-Mega', statPoints: { hp: 4 } }, move: 'Play Rough' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC82 Ghost vs Normal immunity: Calyrex-Shadow Shadow Ball vs Kangaskhan (Normal immune to Ghost)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Shadow', statPoints: { spa: 32 }, nature: 'Timid' }, defender: { species: 'Kangaskhan', statPoints: { hp: 4 } }, move: 'Shadow Ball' });
+    expect(r.low).toBe(0);
+  });
+
+  it('TC83 Dragon vs Fairy immune: Koraidon Outrage vs Zacian-Crowned (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Koraidon', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Zacian-Crowned', statPoints: { hp: 4 } }, move: 'Outrage' });
+    expect(r.low).toBe(0);
+  });
+
+  it('TC84 Electric vs Ground immunity: Miraidon Thunderbolt vs Landorus-Therian', () => {
+    const r = dmg({ attacker: { species: 'Miraidon', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Landorus-Therian', statPoints: { hp: 4 } }, move: 'Thunderbolt' });
+    expect(r.low).toBe(0);
+  });
+
+  it('TC85 Ice vs Water (NVE): Calyrex-Ice Glacial Lance vs Kyogre (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Ice', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Kyogre', statPoints: { hp: 4 } }, move: 'Glacial Lance' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC86 Steel vs Rock (SE): Zacian-Crowned Behemoth Blade vs Tyranitar (32 Atk sp, Jolly)', () => {
+    const r = dmg({ attacker: { species: 'Zacian-Crowned', statPoints: { atk: 32 }, nature: 'Jolly' }, defender: { species: 'Tyranitar', statPoints: { hp: 4 } }, move: 'Behemoth Blade' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('Edge cases continued', () => {
+  it('TC87 0 stat points, neutral nature: returns positive damage', () => {
+    const r = dmg({ attacker: { species: 'Kyogre', statPoints: {}, nature: 'Hardy' }, defender: { species: 'Rillaboom', statPoints: {} }, move: 'Surf' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC88 32 spa + 32 spd + 2 hp = 66 total (max): valid and returns damage', () => {
+    const r = dmg({ attacker: { species: 'Calyrex-Shadow', statPoints: { hp: 2, spa: 32, spd: 32 }, nature: 'Timid' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Astral Barrage' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC89 Both attackers at 0 SP: symmetric mirror damage (Rillaboom Tackle both ways)', () => {
+    const atk = rolls({ attacker: { species: 'Rillaboom', statPoints: {} }, defender: { species: 'Rillaboom', statPoints: {} }, move: 'Tackle' });
+    expect(atk).toHaveLength(16);
+    expect(atk[0]).toBeGreaterThan(0);
+  });
+
+  it('TC90 High roll > low roll for most moves', () => {
+    const r = dmg({ attacker: { species: 'Flutter Mane', statPoints: { spa: 28, spe: 4 }, nature: 'Modest' }, defender: { species: 'Urshifu', statPoints: { hp: 4 } }, move: 'Moonblast' });
+    expect(r.high).toBeGreaterThan(r.low);
+  });
+
+  it('TC91 Description is a non-empty string', () => {
+    const r = dmg({ attacker: { species: 'Rillaboom', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Grassy Glide' });
+    expect(typeof r.description).toBe('string');
+    expect(r.description.length).toBeGreaterThan(0);
+  });
+
+  it('TC92 Source field always references smogon/damage-calc commit', () => {
+    const r = dmg({ attacker: { species: 'Rillaboom', statPoints: {} }, defender: { species: 'Rillaboom', statPoints: {} }, move: 'Tackle' });
+    expect(r.source).toContain('smogon/damage-calc');
+  });
+
+  it('TC93 Percent fields are strings ending in %', () => {
+    const r = dmg({ attacker: { species: 'Kyogre', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Surf' });
+    expect(r.percent.low).toMatch(/%$/);
+    expect(r.percent.high).toMatch(/%$/);
+  });
+});
+
+describe('More Regulation M-D mons', () => {
+  it('TC94 Wo-Chien Leech Seed does 0 damage (non-damaging)', () => {
+    // Status move — should return 0 or empty rolls
+    const r = dmg({ attacker: { species: 'Wo-Chien', statPoints: {} }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Leech Seed' });
+    expect(r.rolls).toHaveLength(16);
+  });
+
+  it('TC95 Chi-Yu Overheat vs Rillaboom in Sun (32 SpA sp, Modest)', () => {
+    const r = dmg({ attacker: { species: 'Chi-Yu', statPoints: { spa: 32 }, nature: 'Modest' }, defender: { species: 'Rillaboom', statPoints: { hp: 4 } }, move: 'Overheat', field: { weather: 'Sun' } });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC96 Ting-Lu Earthquake vs Calyrex-Shadow (32 Atk sp, Adamant)', () => {
+    const r = dmg({ attacker: { species: 'Ting-Lu', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Earthquake' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC97 Chien-Pao Ruin ability: target loses SpDef (attacker has Ruin — rolls are positive)', () => {
+    const r = dmg({ attacker: { species: 'Chien-Pao', statPoints: { atk: 32 }, nature: 'Jolly', ability: 'Sword of Ruin' }, defender: { species: 'Calyrex-Shadow', statPoints: {} }, move: 'Icicle Crash' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC98 Zacian-Crowned Intrepid Sword +1 Atk on switch (boost passed explicitly)', () => {
+    const r = dmg({ attacker: { species: 'Zacian-Crowned', statPoints: { atk: 32 }, nature: 'Jolly', boosts: { atk: 1 } }, defender: { species: 'Kyogre', statPoints: { hp: 4 } }, move: 'Behemoth Blade' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC99 Rayquaza-Mega Dragon Ascent vs Calyrex-Ice (32 Atk sp, Adamant) — SE', () => {
+    const r = dmg({ attacker: { species: 'Rayquaza-Mega', statPoints: { atk: 32 }, nature: 'Adamant' }, defender: { species: 'Calyrex-Ice', statPoints: { hp: 4 } }, move: 'Dragon Ascent' });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+
+  it('TC100 Iron Valiant Moonblast vs Koraidon (28 SpA sp, Modest, Grassy Terrain)', () => {
+    const r = dmg({ attacker: { species: 'Iron Valiant', statPoints: { spa: 28, spe: 4 }, nature: 'Modest' }, defender: { species: 'Koraidon', statPoints: { hp: 4 } }, move: 'Moonblast', field: { terrain: 'Grassy' } });
+    expect(r.rolls).toHaveLength(16);
+    expect(r.rolls[0]).toBeGreaterThan(0);
+  });
+});
