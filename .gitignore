@@ -5,3 +5,5 @@ data/replays/
 *.db-shm
 *.db-wal
 .env
+.tools/
+.DS_Store

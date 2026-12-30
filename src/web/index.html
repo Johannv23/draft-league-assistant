@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match prep</title>
+<style>
+:root { color-scheme: light dark; --bg:#fafaf8; --card:#fff; --ink:#1d1d1f; --dim:#66666d; --line:#dcdcd8; --accent:#2456c4;
+  --always:#f4b8ae; --can:#fbdcae; --two:#eef0d2; --good:#c4e6cc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17181b; --card:#1f2125; --ink:#ececee; --dim:#a0a1a8; --line:#373940; --accent:#8fb0ff;
+  --always:#7c2f27; --can:#6d4a17; --two:#3e4224; --good:#22502f; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+main { max-width:1280px; margin:0 auto; padding:24px 20px 64px }
+h1 { font-size:24px; margin:0 } h2 { font-size:18px; margin:36px 0 4px } h3 { font-size:15px; margin:0 }
+p { margin:4px 0 12px } .dim { color:var(--dim) } small { font-size:12.5px }
+section.box, details.box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-top:16px }
+summary { cursor:pointer; font-weight:600 }
+.two { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px }
+label { display:block; font-size:13px; color:var(--dim) }
+input[type=text], textarea, select, button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 9px }
+input[type=text], textarea { width:100%; margin:2px 0 8px } textarea { height:260px; resize:vertical }
+button { cursor:pointer } button.main { background:var(--accent); color:var(--bg); border-color:var(--accent) }
+:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+#conditions { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; gap:8px 18px; align-items:end }
+#conditions .check { display:flex; gap:6px; align-items:center; color:var(--ink); padding:6px 0 }
+.scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums }
+th, td { border:1px solid var(--line); padding:5px 7px; text-align:left; font-size:13px; vertical-align:top } th { font-weight:600 }
+.grid td { padding:0; min-width:98px } .grid td button { all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; height:100%; padding:5px 7px; font-size:12.5px; line-height:1.35 }
+.grid td button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+.always { background:var(--always) } .can { background:var(--can) } .two-hit { background:var(--two) } .good { background:var(--good) }
+.key { display:inline-block; padding:0 8px; border-radius:4px; margin-right:10px; border:1px solid var(--line) }
+.threat { border-top:1px solid var(--line); padding:12px 0 } .threat:first-child { border-top:0 }
+.threat p { margin:2px 0 } .mine { font-weight:600; color:var(--accent) }
+.error { color:#c0392b; white-space:pre-line } dialog { color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; width:min(900px,94vw); max-height:86vh; padding:18px }
+dialog::backdrop { background:#0008 }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Match prep</h1>
+<p class="dim" id="subtitle"></p>
+
+<details class="box" id="rosters">
+  <summary>Rosters</summary>
+  <p class="dim">One Pokémon per line. Sheet names work ("Mega Gyarados", "Hisuian Zoroark"). You can add season numbers after the name: kills, assists, deaths, games.</p>
+  <div class="two">
+    <form data-side="me"><label>My team name<input type="text" name="name"></label><label>My Pokémon<textarea name="text" spellcheck="false"></textarea></label><button class="main">Save my roster</button> <span role="status"></span></form>
+    <form data-side="opponent"><label>Opponent's team name<input type="text" name="name"></label><label>Their Pokémon<textarea name="text" spellcheck="false"></textarea></label><button class="main">Save their roster</button> <span role="status"></span></form>
+  </div>
+</details>
+
+<div id="prep" hidden>
+  <section class="box" id="conditions" aria-label="Battle conditions">
+    <label>Weather<br><select name="weather"><option value="">None</option><option>Rain</option><option>Sun</option><option>Snow</option><option>Sand</option></select></label>
+    <label>Terrain<br><select name="terrain"><option value="">None</option><option>Grassy</option><option>Electric</option><option>Psychic</option><option>Misty</option></select></label>
+    <label>Attackers' item (not Megas)<br><select name="item"><option value="">None</option><option>Life Orb</option><option>Choice Band</option><option>Choice Specs</option><option>Expert Belt</option></select></label>
+    <label class="check"><input type="checkbox" name="myTailwind"> My Tailwind</label>
+    <label class="check"><input type="checkbox" name="theirTailwind"> Their Tailwind</label>
+    <label class="check"><input type="checkbox" name="trickRoom"> Trick Room</label>
+    <span id="busy" role="status" class="dim"></span>
+  </section>
+
+  <h2>Threats</h2>
+  <p class="dim">Ordered by how many of your Pokémon each one could knock out in one hit, using any move it can legally learn. It's a count, not a prediction of what they'll bring.</p>
+  <section class="box" id="threats"></section>
+
+  <h2>Speed</h2>
+  <p class="dim" id="speedNote"></p>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <section class="box scroll"><h3>Speed order</h3><table id="speeds"></table></section>
+    <section class="box"><h3>Speed control each team can run</h3><div id="tools"></div></section>
+  </div>
+  <section class="box scroll"><h3>Can I outspeed them?</h3>
+    <p class="dim"><small>Against their fastest possible build without Choice Scarf. The number is the fewest Speed points you need, with a Speed-boosting nature.</small></p>
+    <table id="speedGrid"></table></section>
+
+  <h2>Damage</h2>
+  <p><span class="key always">Always KOs if it hits</span><span class="key can">Can KO</span><span class="key two-hit">Can 2HKO</span><span class="key">Less</span></p>
+  <p class="dim">Each range runs from the lowest roll into the bulkiest legal build to the highest roll into the frailest, with the attacker fully invested. Click a cell to see every move. Critical hits, screens, stat boosts, Focus Sash and resist Berries aren't included.</p>
+  <section class="box scroll"><h3>What I do to them</h3><table class="grid" id="mine"></table></section>
+  <section class="box scroll"><h3>What they do to me</h3><table class="grid" id="theirs"></table></section>
+</div>
+
+<p class="dim"><small id="source"></small></p>
+</main>
+<dialog id="pair" aria-labelledby="pairTitle"><div style="display:flex;justify-content:space-between;gap:12px"><h2 id="pairTitle" style="margin:0"></h2><button id="close">Close</button></div><div id="pairBody"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLASS = { always:'always', can:'can', two:'two-hit', weak:'', none:'' };
+const LABEL = { always:'always KOs if it hits', can:'can KO', two:'can 2HKO', weak:'', none:'no damage' };
+const list = a => a.length ? a.map(esc).join(', ') : 'none';
+let latest = 0;
+
+const query = () => {
+  const q = new URLSearchParams();
+  for (const el of $('#conditions').querySelectorAll('select,input')) {
+    const v = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+    if (v) q.set(el.name, v);
+  }
+  return q;
+};
+
+async function loadRosters() {
+  const d = await (await fetch('/api/rosters')).json();
+  for (const side of ['me', 'opponent']) {
+    const f = document.querySelector(`form[data-side=${side}]`);
+    if (d[side]) { f.elements.name.value = d[side].name; f.elements.text.value = d[side].text; }
+  }
+  $('#subtitle').textContent = `${d.format.name}: bring ${d.format.bring}, pick ${d.format.pick}`;
+  $('#source').innerHTML = `Pokémon data: <a href="${esc(d.source.url)}">Showdown's Champions data</a>, ${esc(d.source.fetched_at)}. Damage: Smogon's damage calculator, Champions rules.` +
+    (new Date() > new Date(d.format.recheckRulesAfter) ? ' <strong>Regulation M-D may have ended. Update the data before trusting this.</strong>' : '');
+  const both = d.me && d.opponent;
+  $('#rosters').open = !both;
+  if (both) await refresh();
+}
+
+function gridTable(rows, cols, cells) {
+  return `<thead><tr><th scope="col">Attacker</th>${cols.map(c => `<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map((r, i) => `<tr><th scope="row">${esc(r.name)}</th>` + cells[i].map((c, j) => {
+      const b = c.best;
+      return `<td class="${CLASS[c.tier]}"><button data-a="${esc(r.id)}" data-d="${esc(cols[j].id)}" aria-label="${esc(r.name)} into ${esc(cols[j].name)}: ${b ? esc(b.move) + ' ' + b.low + ' to ' + b.high + '%, ' + LABEL[c.tier] : 'no damage'}">${b ? `${esc(b.move)}<br>${b.low}–${b.high}%` : 'No damage'}</button></td>`;
+    }).join('') + '</tr>').join('') + '</tbody>';
+}
+
+async function refresh() {
+  const mine = ++latest;
+  $('#busy').textContent = 'Working…';
+  const res = await fetch('/api/prep?' + query());
+  const d = await res.json();
+  if (mine !== latest) return;
+  $('#busy').textContent = res.ok ? '' : d.error;
+  if (!res.ok) return;
+  $('#prep').hidden = false;
+  $('#title').textContent = `${d.me.name} vs ${d.opponent.name}`;
+
+  $('#threats').innerHTML = d.threats.map(t => `<div class="threat"><h3>${esc(t.name)} <small class="dim">${esc(t.types.join('/'))}${t.usage ? ` · this season: ${t.usage.kills} KOs, ${t.usage.deaths} faints, ${t.usage.games} games` : ''}</small></h3>
+    <p><strong>Could KO ${t.koes.length} of ${d.me.mons.length}:</strong> ${list(t.koes)}${t.sureKoes.length ? `. Always, if it hits: ${list(t.sureKoes)}` : ''}</p>
+    <p><strong>${d.conditions.trickRoom ? 'Can move first under Trick Room against' : 'Always outsped by its fastest build'}:</strong> ${list(t.faster)}</p>
+    <p><strong>What can KO it:</strong> ${t.answers.length ? t.answers.slice(0, 4).map(a => `${esc(a.name)} (${esc(a.move)}, ${a.low}–${a.high}%)`).join(', ') + (t.answers.length > 4 ? `, and ${t.answers.length - 4} more` : '') : 'nothing in one hit'}</p>
+    <p class="dim"><small>Abilities: ${list(t.abilities)}. Priority: ${list(t.priority)}.${t.ohkoMoves.length ? ` One-hit KO moves: ${list(t.ohkoMoves)}.` : ''}</small></p></div>`).join('');
+
+  $('#speedNote').textContent = d.conditions.trickRoom ? 'Trick Room is on: slowest moves first.' : 'Fastest possible build first. Your Pokémon are in blue.';
+  $('#speeds').innerHTML = '<thead><tr><th>Pokémon</th><th>Slowest</th><th>Max, neutral nature</th><th>Fastest</th><th>With Scarf</th></tr></thead><tbody>' +
+    d.speeds.map(s => `<tr><td class="${s.side === 'me' ? 'mine' : ''}">${esc(s.name)}</td><td>${s.min}</td><td>${s.neutralMax}</td><td>${s.max}</td><td>${s.scarf ?? 'Mega'}</td></tr>`).join('') + '</tbody>';
+  const V = { always:['good','Always'], never:['always','No'], tie:['can','Ties at best'] };
+  $('#speedGrid').innerHTML = `<thead><tr><th></th>${d.opponent.mons.map(m => `<th scope="col">${esc(m.name)}</th>`).join('')}</tr></thead><tbody>` +
+    d.me.mons.map((m, i) => `<tr><th scope="row">${esc(m.name)}</th>` + d.speed[i].map(c => {
+      const [k, t] = V[c.verdict] || ['good', c.points + ' pts'];
+      return `<td class="${k}">${t}</td>`;
+    }).join('') + '</tr>').join('') + '</tbody>';
+  $('#tools').innerHTML = [['me', d.me.name], ['opponent', d.opponent.name]].map(([k, n]) =>
+    `<p style="margin-top:10px"><strong>${esc(n)}</strong></p>` + d.tools[k].map(t => `<p><small><strong>${esc(t.move)}:</strong> ${list(t.users)}</small></p>`).join('')).join('');
+
+  $('#mine').innerHTML = gridTable(d.me.mons, d.opponent.mons, d.mine);
+  $('#theirs').innerHTML = gridTable(d.opponent.mons, d.me.mons, d.theirs);
+}
+
+async function openPair(a, d) {
+  const q = query(); q.set('attacker', a); q.set('defender', d);
+  const r = await (await fetch('/api/pair?' + q)).json();
+  if (r.error) return;
+  $('#pairTitle').textContent = `${r.attacker.name} into ${r.defender.name}`;
+  $('#pairBody').innerHTML = `<p class="dim">Moves at the bottom have a catch, so they aren't used in the grid. Open a range for the calculator's exact wording.</p><div class="scroll"><table><thead><tr><th>Move</th><th>Damage</th><th>Accuracy</th><th>Notes</th></tr></thead><tbody>` +
+    r.hits.map(h => {
+      const tier = h.low >= 100 && !h.sturdy ? 'always' : h.high >= 100 ? 'can' : h.high >= 50 ? 'two' : 'weak';
+      const notes = [h.spread ? 'hits both foes' : '', h.priority > 0 ? 'priority' : h.priority < 0 ? 'moves last' : '', ...h.notes].filter(Boolean);
+      return `<tr><td>${esc(h.move)} <small class="dim">${esc(h.type)}</small></td><td class="${h.usable ? CLASS[tier] : ''}"><details><summary style="font-weight:400">${h.low}–${h.high}%</summary><small>Low: ${esc(h.lowText)}<br>High: ${esc(h.highText)}</small></details></td><td>${h.accuracy ? h.accuracy + '%' : 'Never misses'}</td><td>${esc(notes.join('; '))}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  $('#pair').showModal();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.grid button');
+  if (b) openPair(b.dataset.a, b.dataset.d);
+  if (e.target.id === 'close' || e.target.id === 'pair') $('#pair').close();
+});
+$('#conditions').addEventListener('change', refresh);
+for (const f of document.querySelectorAll('form')) f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = f.querySelector('[role=status]');
+  const res = await fetch('/api/roster', { method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ side: f.dataset.side, name: f.elements.name.value, text: f.elements.text.value }) });
+  const d = await res.json();
+  out.className = res.ok ? '' : 'error';
+  out.textContent = res.ok ? 'Saved' : '\n' + (d.errors || [d.error]).join('\n');
+  if (res.ok) { const r = await (await fetch('/api/rosters')).json(); if (r.me && r.opponent) await refresh(); }
+});
+loadRosters();
+</script>
+</body>
+</html>

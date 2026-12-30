@@ -33,11 +33,10 @@ Natures/items/abilities:
 Field conditions:
   --weather <w>            Sun|Rain|Sand|Snow
   --terrain <t>            Electric|Grassy|Misty|Psychic
-  --doubles-spread         Apply spread move penalty (0.75x)
 
 Examples:
-  npm run calc -- --attacker Rillaboom --defender "Calyrex-Shadow" --move "Grassy Glide" --atk-sp 32 --attacker-nature Adamant
-  npm run calc -- --attacker "Flutter Mane" --defender Rillaboom --move Moonblast --spa-sp 20 --attacker-nature Modest --attacker-item "Choice Specs"
+  npm run calc -- --attacker Rillaboom --defender Milotic --move "Grassy Glide" --atk-sp 32 --attacker-nature Adamant
+  npm run calc -- --attacker Politoed --defender "Camerupt-Mega" --move "Weather Ball" --spa-sp 32 --attacker-nature Modest --weather Rain
 `);
 }
 
@@ -56,7 +55,6 @@ function parseArgs(argv: string[]): DamageParams | null {
     const v = get(flag);
     return v !== undefined ? parseInt(v, 10) : undefined;
   };
-  const has = (flag: string): boolean => args.includes(flag);
 
   const attacker = get('--attacker');
   const defender = get('--defender');
@@ -104,7 +102,6 @@ function parseArgs(argv: string[]): DamageParams | null {
     field: {
       weather: get('--weather'),
       terrain: get('--terrain'),
-      isDoublesSpread: has('--doubles-spread'),
     },
   };
 }

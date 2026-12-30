@@ -1,4 +1,6 @@
-import { calculate, Pokemon, Move, Field, Side, Generations } from '@smogon/calc';
+import { calculate, Pokemon, Move, Field, Generations } from '@smogon/calc';
+import { FORMAT } from '../config/format';
+import { calcSpecies } from './species';
 
 export interface StatPoints {
   hp?: number;
@@ -26,7 +28,6 @@ export interface PokemonParams {
 export interface FieldParams {
   weather?: string;
   terrain?: string;
-  isDoublesSpread?: boolean;
 }
 
 export interface DamageParams {
@@ -43,41 +44,6 @@ export interface DamageResult {
   percent: { low: string; high: string };
   description: string;
   source: string;
-}
-
-// Champions mod stat formula (no levelclausemod, fixed level 50)
-// Source: smogon/pokemon-showdown data/mods/champions/scripts.ts
-function championsCalcStat(
-  baseStat: number,
-  statPoints: number,
-  statKey: string,
-  nature: string
-): number {
-  if (statKey === 'hp') {
-    return baseStat + statPoints + 75;
-  }
-  let stat = baseStat + statPoints + 20;
-  const nat = nature.toLowerCase();
-  const naturePlus: Record<string, string> = {
-    lonely: 'atk', brave: 'atk', adamant: 'atk', naughty: 'atk',
-    bold: 'def', relaxed: 'def', impish: 'def', lax: 'def',
-    modest: 'spa', mild: 'spa', quiet: 'spa', rash: 'spa',
-    calm: 'spd', gentle: 'spd', sassy: 'spd', careful: 'spd',
-    timid: 'spe', hasty: 'spe', jolly: 'spe', naive: 'spe',
-  };
-  const natureMinus: Record<string, string> = {
-    lonely: 'def', brave: 'spe', adamant: 'spa', naughty: 'spd',
-    bold: 'atk', relaxed: 'spe', impish: 'atk', lax: 'spd',
-    modest: 'atk', mild: 'def', quiet: 'spe', rash: 'spd',
-    calm: 'atk', gentle: 'def', sassy: 'spe', careful: 'spa',
-    timid: 'atk', hasty: 'def', jolly: 'atk', naive: 'spd',
-  };
-  if (naturePlus[nat] === statKey) {
-    stat = Math.trunc(Math.trunc(stat * 110) / 100);
-  } else if (natureMinus[nat] === statKey) {
-    stat = Math.trunc(Math.trunc(stat * 90) / 100);
-  }
-  return stat;
 }
 
 function validateStatPoints(sp: StatPoints): void {
@@ -97,59 +63,42 @@ function validateStatPoints(sp: StatPoints): void {
   }
 }
 
-const gen9 = Generations.get(9);
-
 const CALC_SOURCE =
   '@smogon/calc from smogon/damage-calc@ea00d90f1eef3c0d9a5d0e32d9f422404a5b6626';
 
-function buildPokemon(params: PokemonParams): Pokemon {
+const gen = Generations.get(FORMAT.calcGeneration as any);
+const idOf = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+
+function buildPokemon(params: PokemonParams, attacking = false): Pokemon {
+  const id = calcSpecies(params.species, attacking);
+  if (!id) throw new Error(`"${params.species}" isn't in this format. Check the spelling.`);
   validateStatPoints(params.statPoints ?? {});
   const sp = params.statPoints ?? {};
   const nature = params.nature ?? 'Hardy';
 
-  // Build with EVs=0 to get base stats, then override with Champions formula
-  const mon = new Pokemon(gen9, params.species, {
-    level: 50,
+  // In Champions rules the calculator's "evs" are stat points, and it works out the stats itself.
+  return new Pokemon(gen, id, {
+    name: params.species as any,
     nature: nature as any,
     item: params.item as any,
     ability: params.ability as any,
-    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...sp },
     boosts: params.boosts as any,
   });
-
-  const baseStats = mon.species.baseStats;
-  const statKeys: (keyof StatPoints)[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
-  for (const key of statKeys) {
-    const val = championsCalcStat(
-      baseStats[key],
-      sp[key] ?? 0,
-      key,
-      nature
-    );
-    (mon.rawStats as any)[key] = val;
-    (mon.stats as any)[key] = val;
-  }
-  // HP is not affected by nature, recalc just HP cleanly
-  const hpVal = (mon.species.baseStats.hp) + (sp.hp ?? 0) + 75;
-  (mon.rawStats as any).hp = hpVal;
-  (mon.stats as any).hp = hpVal;
-  mon.originalCurHP = hpVal;
-
-  return mon;
 }
 
 export function calcDamage(params: DamageParams): DamageResult {
-  const attacker = buildPokemon(params.attacker);
+  const attacker = buildPokemon(params.attacker, true);
   const defender = buildPokemon(params.defender);
-  const move = new Move(gen9, params.move);
+  if (!gen.moves.get(idOf(params.move) as any)) throw new Error(`"${params.move}" isn't a move in this format. Check the spelling.`);
+  const move = new Move(gen, params.move);
   const field = new Field({
     weather: params.field?.weather as any,
     terrain: params.field?.terrain as any,
     gameType: 'Doubles',
   });
 
-  const result = calculate(gen9, attacker, defender, move, field);
+  const result = calculate(gen, attacker, defender, move, field);
 
   // Multi-hit moves return number[][]; single-hit returns number[].
   let rolls: number[];
@@ -172,11 +121,12 @@ export function calcDamage(params: DamageParams): DamageResult {
   const low = rolls[0];
   const high = rolls[rolls.length - 1];
 
+  const noDamage = `${params.attacker.species} ${params.move} vs. ${params.defender.species}: 0 damage (immune or no effect)`;
   let description: string;
   try {
-    description = result.desc();
+    description = high === 0 ? noDamage : result.desc();
   } catch {
-    description = `${params.attacker.species} ${params.move} vs. ${params.defender.species}: 0 damage (immune or no effect)`;
+    description = noDamage;
   }
 
   return {

@@ -3,7 +3,7 @@
 Pokémon draft league assistant: match prep, plus live build alerts on Showdown.
 Read `spec.md` for what to build and `todo.md` for what's next.
 
-**Status: building — Stage 1 (Facts and damage) in progress.**
+**Status: plan in `todo.md` approved 29 December 2026. Finishing step 1, then step 2 (battle lab).**
 
 ## Working with me
 - I'm a CS major, but I don't review code. Don't ask me to read it or approve diffs.
