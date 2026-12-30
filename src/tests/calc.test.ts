@@ -64,6 +64,15 @@ describe('damage matches Showdown', () => {
     const into = (atk: number) => dmg({ attacker: { species: 'Rillaboom', statPoints: { atk } }, defender: { species: 'Milotic' }, move: 'Wood Hammer' }).high;
     expect(into(32)).toBeGreaterThan(into(0));
   });
+  it('treats stat points that were left out as 0', () => {
+    // The command line passes every stat, with undefined for the ones not typed.
+    const blank = { hp: undefined, atk: undefined, def: undefined, spa: undefined, spd: undefined, spe: undefined };
+    const zero = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+    const run = (rest: typeof blank | typeof zero) => dmg({ attacker: { species: 'Rillaboom', statPoints: { ...rest, atk: 32 } }, defender: { species: 'Milotic', statPoints: rest }, move: 'Grassy Glide' });
+    expect(run(blank)).toEqual(run(zero));
+    expect(run(blank).percent.low).toMatch(/^\d+\.\d%$/);
+    expect(run(blank).percent.high).toMatch(/^\d+\.\d%$/);
+  });
   it('explains unknown names', () => {
     expect(() => dmg({ attacker: { species: 'Calyrex-Shadow' }, defender: { species: 'Milotic' }, move: 'Psychic' })).toThrow(/isn't in this format/);
     expect(() => dmg({ attacker: { species: 'Milotic' }, defender: { species: 'Milotic' }, move: 'Scaldd' })).toThrow(/isn't a move/);

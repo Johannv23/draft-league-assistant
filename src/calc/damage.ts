@@ -82,7 +82,7 @@ function buildPokemon(params: PokemonParams, attacking = false): Pokemon {
     nature: nature as any,
     item: params.item as any,
     ability: params.ability as any,
-    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...sp },
+    evs: { hp: sp.hp ?? 0, atk: sp.atk ?? 0, def: sp.def ?? 0, spa: sp.spa ?? 0, spd: sp.spd ?? 0, spe: sp.spe ?? 0 },
     boosts: params.boosts as any,
   });
 }

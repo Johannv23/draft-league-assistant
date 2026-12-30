@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { actionsFor, createBattle, dex, restore, SetSpec, snapshot, step } from '../lab/battle';
 import { playOut } from '../lab/play';
+import { quickChoice } from '../lab/player';
 import { compare, without } from '../lab/whatif';
+import champions from '../../data/champions.json';
 
 const idle: SetSpec = { species: 'Milotic', ability: 'Marvel Scale', moves: ['recover'] };
 const wall: SetSpec = { species: 'Archaludon', ability: 'Stamina', nature: 'Bold', points: { hp: 32, def: 32 }, moves: ['metalsound', 'protect'] };
@@ -120,6 +122,27 @@ describe('"what if" test', () => {
     const o = (v: number[]) => v.map((x, i) => ({ seed: i, result: 0, finished: true, standing: x, turns: 1 }));
     expect(compare(o([1, 1.1, 0.9, 1]), o([0, 0.1, 0, 0])).matters).toBe(true);
     expect(compare(o([1, -1, 1, -1]), o([-1, 1, 1, -1])).matters).toBe(false);
+  });
+});
+
+describe('choosing moves', () => {
+  it('works with every ability, on either side, healthy, hurt or burned', () => {
+    const abilities = [...new Set(champions.species.flatMap(s => s.abilities))];
+    expect(abilities.length).toBeGreaterThan(200);
+    const failed: string[] = [];
+    for (const ability of abilities) for (const state of [{}, { hp: 20 }, { status: 'brn' }]) {
+      const mon: SetSpec = { species: 'Rillaboom', ability, moves: ['highhorsepower', 'energyball'], ...state };
+      try { quickChoice(createBattle({ me: [mon, idle], opponent: [mon, idle] }, 1), 'p1'); }
+      catch (e) { failed.push(`${ability}: ${(e as Error).message}`); }
+    }
+    expect(failed).toEqual([]);
+  }, 20_000);
+  it('counts an ability that powers up one type of move', () => {
+    const pick = (ability: string) => quickChoice(createBattle({
+      me: [{ species: 'Rillaboom', ability, hp: 20, moves: ['bodyslam', 'trailblaze'] }, idle],
+      opponent: [{ ...idle, species: 'Snorlax', ability: 'Immunity', moves: ['protect'] }, { ...idle, species: 'Snorlax', ability: 'Immunity', moves: ['protect'] }],
+    }, 1), 'p1');
+    expect(pick('Overgrow')).not.toBe(pick('Grassy Surge'));
   });
 });
 

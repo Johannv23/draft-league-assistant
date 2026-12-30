@@ -31,9 +31,13 @@ function guess(b: SimBattle, seat: Seat, slot: number, a: Act): number {
   const foes = b[other(seat)].active;
   const hit = (t: any) => {
     if (!t || t.fainted || !dex.getImmunity(m.type, t.types)) return 0;
-    const stat = m.category === 'Physical' ? ['atk', 'def'] : ['spa', 'spd'];
+    const [atk, def] = m.category === 'Physical' ? ['Atk', 'Def'] : ['SpA', 'SpD'];
+    // Some abilities only power up certain moves, so the simulator has to be told which move this is.
+    const active = dex.getActiveMove(m);
+    const attack = b.runEvent(`Modify${atk}`, user, t, active, user.getStat(atk, false, true));
+    const defence = b.runEvent(`Modify${def}`, t, user, active, t.getStat(def, false, true));
     const power = (m.basePower || 60) * (Array.isArray(m.multihit) ? 3 : m.multihit || 1);
-    const dmg = 22 * power * user.getStat(stat[0]) / t.getStat(stat[1]) / 50 *
+    const dmg = 22 * power * attack / defence / 50 *
       2 ** dex.getEffectiveness(m.type, t.types) * (user.types.includes(m.type) ? 1.5 : 1) * ((m.accuracy === true ? 100 : m.accuracy) / 100);
     return Math.min(1.2, dmg / t.hp) * (0.4 + 0.6 * t.hp / t.maxhp);
   };

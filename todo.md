@@ -30,14 +30,14 @@ Work top to bottom. Each step ends with something I can try. How it all works is
 - [x] Add the damage calculator with Regulation M-D support
 - [x] Enter and save both rosters
 - [x] Show speed comparisons, threats and key damage numbers
-- [ ] Switch the command-line calculator from Gen 9 to Champions rules
+- [x] Switch the command-line calculator from Gen 9 to Champions rules
 - [ ] **Try it:** compare 5 calculations with Showdown's own calculator, and use the prep page for this week's opponent
 
 ## 2. Battle lab: every effect, at the right moment
-- [ ] Add Showdown's simulator to the project, fixed to one version
-- [ ] Set up any situation: Pokémon, sets, HP, boosts, status, weather, terrain, Tailwind, Trick Room, screens
-- [ ] Play it forward turn by turn, with both sides picking sensible moves by looking ahead, not following a script
-- [ ] Add the **"what if" test**: replay the same battles with one thing removed (an ability, item, move or partner) and measure the difference
+- [x] Add Showdown's simulator to the project, fixed to one version
+- [x] Set up any situation: Pokémon, sets, HP, boosts, status, weather, terrain, Tailwind, Trick Room, screens
+- [x] Play it forward turn by turn, with both sides picking sensible moves by looking ahead, not following a script
+- [x] Add the **"what if" test**: replay the same battles with one thing removed (an ability, item, move or partner) and measure the difference
 - [ ] Test the timing rules in `spec.md`, including several effects in the same turn
 - [ ] Check every ability in `docs/abilities-by-timing.md`: it acts, and the "what if" test can see it. List any that can't be shown
 - [ ] Do the same for every item, and for each type of status move
